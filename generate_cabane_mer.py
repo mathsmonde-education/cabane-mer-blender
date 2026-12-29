@@ -37,7 +37,12 @@ def creer_materiau(nom, couleur, rugosite=0.7, metallic=0.0, emission=0.0):
     materiau = bpy.data.materials.new(nom)
     materiau.diffuse_color = (*couleur, 1.0)
     materiau.use_nodes = True
-    principled = materiau.node_tree.nodes.get("Principled BSDF")
+    noeuds = materiau.node_tree.nodes
+    for noeud in list(noeuds):
+        noeuds.remove(noeud)
+    principled = noeuds.new("ShaderNodeBsdfPrincipled")
+    sortie = noeuds.new("ShaderNodeOutputMaterial")
+    materiau.node_tree.links.new(principled.outputs["BSDF"], sortie.inputs["Surface"])
     principled.inputs["Base Color"].default_value = (*couleur, 1.0)
     principled.inputs["Roughness"].default_value = rugosite
     principled.inputs["Metallic"].default_value = metallic
@@ -610,7 +615,12 @@ def configurer_lumieres_camera(collection):
     monde = scene.world or bpy.data.worlds.new("Ciel_tropical")
     scene.world = monde
     monde.use_nodes = True
-    fond = monde.node_tree.nodes.get("Background")
+    noeuds = monde.node_tree.nodes
+    for noeud in list(noeuds):
+        noeuds.remove(noeud)
+    fond = noeuds.new("ShaderNodeBackground")
+    sortie = noeuds.new("ShaderNodeOutputWorld")
+    monde.node_tree.links.new(fond.outputs["Background"], sortie.inputs["Surface"])
     fond.inputs["Color"].default_value = (0.28, 0.55, 0.95, 1.0)
     fond.inputs["Strength"].default_value = 0.35
     donnees_soleil = bpy.data.lights.new("Soleil_couchant_lumiere", "SUN")
